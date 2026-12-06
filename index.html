@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookMyScheedule — Multi-Service Appointment Platform</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- FullCalendar v6 Standard Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  
+  <!-- EmailJS Browser SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800 min-h-screen flex flex-col">
+
+  <!-- STICKY MINIMAL NAVBAR -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo (Acts as Home Navigation) -->
+      <button onclick="switchMainView('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm group-hover:bg-indigo-700 transition">
+          <i data-lucide="calendar-range" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-lg font-bold tracking-tight text-slate-900">Book<span class="text-indigo-600">MySchedule</span></span>
+        </div>
+      </button>
+
+      <!-- E-Commerce Live Search Bar -->
+      <div class="relative flex-1 max-w-lg hidden sm:block" id="desktopSearchContainer">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input type="text" id="globalSearchInput" autocomplete="off"
+                 placeholder="Search services, doctors, tech repair, promos..." 
+                 class="w-full pl-10 pr-9 py-2 bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-400 rounded-full text-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-100">
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- E-Commerce Live Search Results Dropdown -->
+        <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Right Controls: Clean Role Navigation + User Profile Corner Icon -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Context-Sensitive Primary Workspace Button (Only shown when logged in or switching views) -->
+        <nav id="roleNavLinks" class="flex items-center gap-1.5">
+          <!-- Dynamically populated based on active user role -->
+        </nav>
+
+        <!-- User Account Corner Button & Dropdown -->
+        <div class="relative" id="userMenuContainer">
+          <button onclick="toggleUserDropdown()" id="userCornerBtn" 
+                  class="flex items-center gap-2 p-1.5 pr-3 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition shadow-xs focus:outline-none">
+            <div id="userAvatarBadge" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-semibold text-xs">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left hidden md:block">
+              <div id="userCornerName" class="text-xs font-semibold text-slate-800 leading-tight">Sign In</div>
+              <div id="userCornerRole" class="text-[10px] font-medium text-slate-500 leading-tight">Guest Access</div>
+            </div>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+
+          <!-- User Corner Dropdown Menu -->
+          <div id="userDropdownMenu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50">
+            <div id="dropdownHeaderInfo" class="px-4 py-2.5 border-b border-slate-100">
+              <p class="text-xs font-semibold text-slate-900">Welcome to AppointFlow</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Sign in to manage bookings or services</p>
+            </div>
+
+            <div id="dropdownLoggedOutActions" class="p-2 space-y-1">
+              <button onclick="openAuthModal('user')" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 rounded-xl transition">
+                <i data-lucide="user-check" class="w-4 h-4 text-indigo-600"></i>
+                Sign in as Standard User
+              </button>
+              <button onclick="openAuthModal('owner')" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition">
+                <i data-lucide="briefcase" class="w-4 h-4 text-emerald-600"></i>
+                Sign in as Service Owner
+              </button>
+              <button onclick="openAuthModal('admin')" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-700 rounded-xl transition">
+                <i data-lucide="shield" class="w-4 h-4 text-amber-600"></i>
+                Sign in as Admin
+              </button>
+            </div>
+
+            <div id="dropdownLoggedInActions" class="hidden p-2 space-y-1">
+              <button id="dropdownDashboardBtn" onclick="navigateToRoleDashboard()" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 rounded-xl transition">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span id="dropdownDashboardLabel">My Appointments</span>
+              </button>
+              <button onclick="logoutUser()" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                Sign Out
+              </button>
+            </div>
+
+            <div class="border-t border-slate-100 mt-1 pt-1 px-2">
+              <button onclick="resetDemoData()" class="w-full flex items-center gap-2 px-3 py-1.5 text-[11px] font-medium text-slate-400 hover:text-slate-600 rounded-lg transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Reset Prototype Demo Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!--  MAIN VIEW 1: CLIENT HOMEPAGE  -->
+  <main id="view-home" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+    
+    <!-- Minimal Hero & Mobile Search -->
+    <section class="text-center max-w-2xl mx-auto pt-2">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+        Book trusted services in seconds.
+      </h1>
+      <p class="text-sm sm:text-base text-slate-500 mt-2.5">
+        Select a specialist below to view real-time calendar availability, exclusive offers, and receive instant Gmail confirmation.
+      </p>
+
+      <!-- Mobile Search Input -->
+      <div class="mt-5 sm:hidden relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="mobileSearchInput" autocomplete="off" placeholder="Search medical, tech, home, wellness..."
+               class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-full text-sm shadow-xs focus:outline-none focus:border-indigo-500">
+        <div id="mobileSearchDropdown" class="hidden text-left absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-40"></div>
+      </div>
+    </section>
+
+    <!-- FLOATING MIDDLE SPOTLIGHT CAROUSEL (Popular & Latest Offers) -->
+    <section aria-label="Featured Offers" class="relative">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+            <i data-lucide="sparkles" class="w-3 h-3"></i> Featured & Latest
+          </span>
+          <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Popular Service Spotlights</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="prevSpotlight()" class="p-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-2xs transition" aria-label="Previous Offer">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <button onclick="nextSpotlight()" class="p-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-2xs transition" aria-label="Next Offer">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Spotlight Card Container -->
+      <div id="spotlightContainer" class="floating-card relative rounded-3xl overflow-hidden bg-slate-900 text-white min-h-[260px] sm:min-h-[280px] flex items-center transition-all duration-500">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Carousel Pagination Dots -->
+      <div id="spotlightDots" class="flex justify-center gap-2 mt-4"></div>
+    </section>
+
+    <!-- RECOMMENDED FOR YOU SECTION -->
+    <section id="recommendedSection">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="thumbs-up" class="w-4 h-4 text-indigo-600"></i>
+            Recommended for You
+          </h2>
+          <p class="text-xs text-slate-500">Top-rated providers with open slots this week</p>
+        </div>
+      </div>
+      <div id="recommendedGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- BROWSE ALL SERVICES BY CATEGORY -->
+    <section id="servicesCatalogSection" class="pt-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Explore Services</h2>
+          <p class="text-xs text-slate-500">Click any service card to open its dedicated booking calendar & promos</p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Services Grid -->
+      <div id="allServicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyServicesState" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200">
+        <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+        <h3 class="text-sm font-semibold text-slate-800">No matching services found</h3>
+        <p class="text-xs text-slate-500 mt-1">Try resetting your category filter or search term.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition">
+          Show All Services
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!--  MAIN VIEW 2: STANDARD USER BOOKINGS  -->
+  <main id="view-user-dashboard" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <button onclick="switchMainView('home')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 mb-2">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Services
+        </button>
+        <h1 class="text-2xl font-bold text-slate-900">My Appointments</h1>
+        <p class="text-xs text-slate-500 mt-0.5">View your scheduled appointments and digital Gmail receipts.</p>
+      </div>
+      <button onclick="switchMainView('home')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-2 self-start">
+        <i data-lucide="plus" class="w-4 h-4"></i> Book New Service
+      </button>
+    </div>
+
+    <div id="userBookingsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Populated via JS -->
+    </div>
+  </main>
+
+  <!--  MAIN VIEW 3: SERVICE OWNER PORTAL  -->
+  <main id="view-owner-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Owner Header -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <i data-lucide="briefcase" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-md">Service Owner Portal</span>
+            <span id="ownerPublishStatusBadge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-emerald-50 text-emerald-700">Published</span>
+            <span id="ownerServiceCategoryBadge" class="text-xs text-slate-500 font-medium"></span>
+          </div>
+          <h1 id="ownerServiceTitle" class="text-xl font-bold text-slate-900 mt-0.5">Provider Dashboard</h1>
+        </div>
+      </div>
+
+      <!-- Service Selector + New Draft Service Button -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="ownerServiceSwitcher" class="text-xs font-medium text-slate-500">Managing Service:</label>
+        <select id="ownerServiceSwitcher" onchange="switchOwnerService(this.value)" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+          <!-- Populated via JS -->
+        </select>
+        <button type="button" onclick="createDraftService()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          New Draft
+        </button>
+      </div>
+    </div>
+
+    <!-- Owner Workspace: Left Pricing, Offer & Bookings | Right Interactive Master Calendar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left Column: Pricing, Discount/Offer Editor & Bookings List (5 cols) -->
+      <div class="lg:col-span-5 space-y-5">
+        
+        <!-- Editable Pricing, Discount & Pre-Post Control Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="tag" class="w-4 h-4 text-emerald-600"></i>
+              Pricing, Discounts & Offers (PHP ₱)
+            </h2>
+            <span class="text-[11px] font-semibold text-slate-400">Currency: ₱ PHP</span>
+          </div>
+
+          <!-- Service Title & Offer Badge -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Service Title</label>
+              <input type="text" id="ownerTitleInput" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Offer / Discount Badge</label>
+              <input type="text" id="ownerOfferInput" placeholder="e.g. 20% OFF or ₱300 Voucher"
+                     class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <!-- Editable Package Prices & Promo Tags -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-[11px] font-semibold text-slate-600">Service Packages & Prices (₱)</label>
+              <button type="button" onclick="addOwnerPackageRow()" class="text-[11px] font-semibold text-emerald-700 hover:underline">
+                + Add Package
+              </button>
+            </div>
+            <div id="ownerPackagesEditor" class="space-y-2.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Pre-Post Actions: Save Draft vs Post / Publish Service -->
+          <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="saveOwnerService(false)"
+                    class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition">
+              Save as Draft
+            </button>
+            <button type="button" id="ownerPublishBtn" onclick="saveOwnerService(true)"
+                    class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+              Post / Update Live Service
+            </button>
+          </div>
+          <p id="ownerSaveFeedback" class="hidden text-[11px] font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg"></p>
+        </div>
+
+        <!-- Client Appointments for this Service -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+              Client Bookings
+            </h2>
+            <span id="ownerBookingCount" class="px-2 py-0.5 text-xs font-bold bg-indigo-50 text-indigo-700 rounded-full">0</span>
+          </div>
+          <div id="ownerBookingsList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Same FullCalendar Interface for Owner Schedule Control (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Master Service Calendar</h2>
+            <p class="text-xs text-slate-500">Click any future date to block/unblock your availability, or click a booking to inspect.</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Client Booking</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Blocked Day</span>
+          </div>
+        </div>
+        <div id="ownerCalendar"></div>
+      </div>
+    </div>
+  </main>
+
+  <!--  MAIN VIEW 4: ADMIN CONTROL PANEL  -->
+  <main id="view-admin-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 rounded-md">System Administrator</span>
+        <h1 class="text-2xl font-bold text-slate-900 mt-1">Platform Governance & Spotlight Control</h1>
+        <p class="text-xs text-slate-500">Manage homepage featured ads, recommended services, and monitor global bookings.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-center">
+          <div id="adminStatServices" class="text-lg font-bold text-slate-900">0</div>
+          <div class="text-[10px] font-medium text-slate-500 uppercase">Services</div>
+        </div>
+        <div class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-center">
+          <div id="adminStatBookings" class="text-lg font-bold text-indigo-600">0</div>
+          <div class="text-[10px] font-medium text-slate-500 uppercase">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Table: Manage Services, Spotlight Ads & Recommendations -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">Homepage Merchandising & Service Directory</h2>
+        <span class="text-xs text-slate-500">Changes update the client homepage immediately</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <th class="py-3 px-6">Service & Provider</th>
+              <th class="py-3 px-4">Category</th>
+              <th class="py-3 px-4">Current Offer</th>
+              <th class="py-3 px-4 text-center">Floating Spotlight Ad</th>
+              <th class="py-3 px-4 text-center">Recommended Badge</th>
+              <th class="py-3 px-6 text-right">Bookings</th>
+            </tr>
+          </thead>
+          <tbody id="adminServicesTableBody" class="divide-y divide-slate-100 text-xs">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin Global Bookings Audit Log -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100">
+        <h2 class="text-sm font-bold text-slate-900">Platform-Wide Appointment Audit Log</h2>
+      </div>
+      <div id="adminAllBookingsList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SERVICE-SPECIFIC SCHEDULING MODAL ==================== -->
+  <div id="serviceBookingModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-5xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto animate-fade-in">
+      
+      <!-- Top Service Banner Header -->
+      <div id="modalServiceBanner" class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-5 text-white flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="modalServiceCategory" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-xs">Category</span>
+            <span id="modalServiceOfferBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-900">Special Offer</span>
+          </div>
+          <h2 id="modalServiceTitle" class="text-xl sm:text-2xl font-bold tracking-tight">Service Name</h2>
+          <p id="modalServiceProvider" class="text-xs sm:text-sm text-indigo-100 mt-0.5">Provider Name • Duration • Location</p>
+        </div>
+        <button onclick="closeServiceModal()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition shrink-0" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body: Left Calendar (7 cols) + Right Booking & Offers Form (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 max-h-[82vh] overflow-y-auto">
+        
+        <!-- Left: Service-Specific Availability Calendar -->
+        <div class="lg:col-span-7 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="calendar" class="w-4 h-4 text-indigo-600"></i>
+              1. Select Available Date
+            </h3>
+            <div class="flex items-center gap-3 text-[11px] text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-600"></span> Booked</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Unavailable</span>
+            </div>
+          </div>
+
+          <div id="serviceSpecificCalendar"></div>
+        </div>
+
+        <!-- Right: Service Packages/Offers & Client Details Form -->
+        <div class="lg:col-span-5 p-5 sm:p-6 bg-slate-50/70 flex flex-col justify-between">
+          <form id="serviceAppointmentForm" class="space-y-4">
+            
+            <!-- Package / Offer Selection unique to this service -->
+            <div>
+              <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                2. Choose Package / Offer
+              </label>
+              <div id="modalPackageOptions" class="space-y-2">
+                <!-- Populated dynamically per service -->
+              </div>
+            </div>
+
+            <!-- Selected Date & Time Slots -->
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-800">3. Time Slot</span>
+                <span id="modalSelectedDateLabel" class="text-xs font-semibold text-indigo-600">Click a calendar date</span>
+              </div>
+              <div id="modalTimeSlotsGrid" class="grid grid-cols-3 gap-1.5">
+                <div class="col-span-3 text-center py-3 text-xs text-slate-400">
+                  Select an open date on the calendar first
+                </div>
+              </div>
+              <input type="hidden" id="modalSelectedDate" required>
+              <input type="hidden" id="modalSelectedTime" required>
+            </div>
+
+            <!-- Client Information -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">4. Your Details</label>
+              <input type="text" id="modalClientName" required placeholder="Full Name"
+                     class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+              <input type="email" id="modalClientEmail" required placeholder="Gmail Address (for instant receipt)"
+                     class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+              <input type="text" id="modalClientNotes" placeholder="Optional notes for the provider..."
+                     class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- Validation Error Banner -->
+            <div id="modalFormError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+            <!-- Submit CTA -->
+            <button type="submit" id="modalSubmitBtn"
+                    class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="mail-check" class="w-4 h-4"></i>
+              <span>Confirm Booking & Send Gmail Receipt</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ROLE-BASED SIGN-IN MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Sign in to AppointFlow</h2>
+          <p class="text-xs text-slate-500">Choose your account portal role</p>
+        </div>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Role Switcher Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-2 mx-6 mt-4 bg-slate-100 rounded-xl text-xs font-semibold">
+        <button type="button" onclick="selectAuthRoleTab('user')" id="authTab-user" class="py-2 rounded-lg transition text-center">
+          Standard User
+        </button>
+        <button type="button" onclick="selectAuthRoleTab('owner')" id="authTab-owner" class="py-2 rounded-lg transition text-center">
+          Service Owner
+        </button>
+        <button type="button" onclick="selectAuthRoleTab('admin')" id="authTab-admin" class="py-2 rounded-lg transition text-center">
+          Admin
+        </button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="authRoleInput" value="user">
+
+        <div id="authRoleDescription" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
+          Book services, manage your personal schedule, and receive automated Gmail receipts.
+        </div>
+
+        <!-- Owner-specific Service Selection on Sign In -->
+        <div id="authOwnerServiceWrapper" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Select Your Business / Service</label>
+          <select id="authOwnerServiceSelect" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:border-emerald-500">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input type="email" id="authEmailInput" required value="alex.rivera@gmail.com"
+                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="authPasswordInput" required value="••••••••••••"
+                 class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition">
+          Continue as Standard User
+        </button>
+
+        <div class="pt-2 border-t border-slate-100 text-center">
+          <p class="text-[11px] text-slate-400 mb-2">Instant Prototype Demo Access (1-Click):</p>
+          <div class="flex justify-center gap-2">
+            <button type="button" onclick="quickDemoLogin('user')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 text-[11px] font-medium transition">Demo User</button>
+            <button type="button" onclick="quickDemoLogin('owner')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-700 text-[11px] font-medium transition">Demo Owner</button>
+            <button type="button" onclick="quickDemoLogin('admin')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-700 text-[11px] font-medium transition">Demo Admin</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== GMAIL RECEIPT CONFIRMATION MODAL ==================== -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <div class="bg-emerald-600 px-6 py-5 text-white text-center relative">
+        <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2">
+          <i data-lucide="check-circle-2" class="w-6 h-6 text-white"></i>
+        </div>
+        <h3 class="text-lg font-bold">Appointment Confirmed!</h3>
+        <p id="receiptDispatchStatus" class="text-emerald-100 text-xs mt-0.5">Gmail receipt sent</p>
+      </div>
+
+      <div class="p-6">
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5 text-xs">
+          <div class="flex justify-between items-center pb-2 border-b border-dashed border-slate-300">
+            <span class="text-slate-500">Reference ID</span>
+            <span id="receiptRefId" class="font-mono font-semibold text-slate-900">#APT-0000</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Service</span>
+            <span id="receiptService" class="font-semibold text-slate-900 text-right"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Package</span>
+            <span id="receiptPackage" class="font-medium text-indigo-700 text-right"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Date & Time</span>
+            <span id="receiptDateTime" class="font-semibold text-slate-900"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Sent To</span>
+            <span id="receiptEmail" class="font-medium text-slate-700"></span>
+          </div>
+        </div>
+
+        <button onclick="closeReceiptModal()" class="mt-5 w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>

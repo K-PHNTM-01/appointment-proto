@@ -1,0 +1,107 @@
+/*BASE & TYPOGRAPHY */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* FULLCALENDAR STYLING*/
+.fc {
+  font-family: 'Inter', sans-serif;
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: #eef2ff;
+  --fc-button-bg-color: #ffffff;
+  --fc-button-border-color: #cbd5e1;
+  --fc-button-text-color: #334155;
+  --fc-button-hover-bg-color: #f1f5f9;
+  --fc-button-hover-border-color: #94a3b8;
+  --fc-button-active-bg-color: #4f46e5;
+  --fc-button-active-border-color: #4f46e5;
+  --fc-button-active-text-color: #ffffff;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.fc .fc-button {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.fc .fc-col-header-cell-cushion {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  padding: 6px 0;
+}
+
+.fc .fc-daygrid-day-number {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #334155;
+  padding: 6px 8px;
+}
+
+.fc .fc-day-past {
+  background-color: #f8fafc;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fc .fc-day-future:not(.fc-day-disabled),
+.fc .fc-day-today {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.fc .fc-day-future:not(.fc-day-disabled):hover,
+.fc .fc-day-today:hover {
+  background-color: #f1f5f9;
+}
+
+.fc-day-selected {
+  background-color: #e0e7ff !important;
+  outline: 2px solid #4f46e5;
+  outline-offset: -2px;
+}
+
+.fc-event {
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border: none;
+}
+
+/* ==================== ELEVATED SPOTLIGHT & ANIMATIONS ==================== */
+.floating-card {
+  box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14), 0 8px 14px -6px rgba(15, 23, 42, 0.06);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
