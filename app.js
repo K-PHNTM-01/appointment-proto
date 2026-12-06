@@ -9,8 +9,8 @@ const EMAILJS_CONFIG = {
 };
 
 const isEmailConfigured = () =>
-  EMAILJS_CONFIG.SERVICE_ID !== "service_eup0s6j" &&
-  EMAILJS_CONFIG.PUBLIC_KEY !== "ki3-I8HThayl76_vE";
+  EMAILJS_CONFIG.SERVICE_ID !== "YOUR_SERVICE_ID" &&
+  EMAILJS_CONFIG.PUBLIC_KEY !== "YOUR_PUBLIC_KEY";
 
 if (isEmailConfigured() && window.emailjs) {
   emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
