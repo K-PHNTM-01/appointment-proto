@@ -3,9 +3,9 @@
  * Replace with your EmailJS credentials to send live Gmail receipts.
  */
 const EMAILJS_CONFIG = {
-  SERVICE_ID: "YOUR_SERVICE_ID",
-  TEMPLATE_ID: "YOUR_TEMPLATE_ID",
-  PUBLIC_KEY: "YOUR_PUBLIC_KEY"
+  SERVICE_ID: "service_eup0s6j",
+  TEMPLATE_ID: "template_w8ueg7b",
+  PUBLIC_KEY: "ki3-I8HThayl76_vE"
 };
 
 const isEmailConfigured = () =>
@@ -271,9 +271,7 @@ function resetDemoData() {
 }
 
 /**
- * ============================================================================
  * 3. E-COMMERCE LIVE SEARCH & FILTERING
- * ============================================================================
  */
 function setupSearchListeners() {
   const desktopInput = document.getElementById("globalSearchInput");
@@ -413,9 +411,7 @@ function escapeHtml(str) {
 }
 
 /**
- * ============================================================================
  * 4. NAVIGATION & ROLE-BASED AUTHENTICATION
- * ============================================================================
  */
 function switchMainView(viewName) {
   ["home", "user-dashboard", "owner-dashboard", "admin-dashboard"].forEach(v => {
@@ -1148,9 +1144,7 @@ function cancelBooking(bookingId) {
 }
 
 /**
- * ============================================================================
  * 8. SERVICE OWNER PORTAL (EDITABLE PRICING, OFFERS, PRE-POST DRAFTS & CALENDAR)
- * ============================================================================
  */
 function renderOwnerDashboard() {
   const switcher = document.getElementById("ownerServiceSwitcher");
@@ -1402,9 +1396,7 @@ function renderOwnerCalendar(serviceId) {
 }
 
 /**
- * ============================================================================
  * 9. ADMIN CONTROL PANEL
- * ============================================================================
  */
 function renderAdminDashboard() {
   document.getElementById("adminStatServices").textContent = services.length;
@@ -1467,9 +1459,7 @@ function toggleServiceFlag(serviceId, flag) {
 }
 
 /**
- * ============================================================================
  * 10. INITIAL BOOTSTRAP
- * ============================================================================
  */
 function renderAll() {
   updateUserCornerUI();
